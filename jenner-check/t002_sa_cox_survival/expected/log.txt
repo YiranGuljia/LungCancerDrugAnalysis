@@ -1,0 +1,253 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* stand-ins for the author's spreadsheet extracts: 40 synthetic patients */
+5          data allp;
+6            infile datalines dsd;
+7            length id 8 age 8 sex $4 surgery $4 event 8 surtime 8 grp $30 type $30;
+8            input id age sex surgery event surtime grp type;
+9          datalines;
+50         ;
+51         run;
+
+NOTE: The data set WORK.ALLP has 40 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+52
+53         data surv1 surv2;
+54           set allp;
+55           if id <= 20 then output surv1; else output surv2;
+56         run;
+
+NOTE: There were 40 observations read from the data set WORK.ALLP.
+NOTE: The data set WORK.SURV1 has 20 observations and 8 variables.
+NOTE: The data set WORK.SURV2 has 20 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+57
+58         data survival;
+59           set allp(rename=(type=ctype));
+60           diagage = age;
+61           keep id grp surtime event ctype sex diagage;
+62         run;
+
+NOTE: There were 40 observations read from the data set WORK.ALLP.
+NOTE: The data set WORK.SURVIVAL has 40 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+63
+64
+65         data survival;
+66         set survival;
+67         if ^missing(surtime);
+68         run;
+
+NOTE: There were 40 observations read from the data set WORK.SURVIVAL.
+NOTE: The data set WORK.SURVIVAL has 40 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+69
+70         data coxph;
+71         set surv1 (keep=id age sex surgery event surtime grp type)
+72         surv2 (keep=id age sex surgery event surtime grp type);
+73         run;
+
+NOTE: There were 20 observations read from the data set WORK.SURV1.
+NOTE: There were 20 observations read from the data set WORK.SURV2.
+NOTE: The data set WORK.COXPH has 40 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+74
+75         data survival1;
+76         set survival;
+77         if ctype="非小细胞肺癌";
+78         if ^missing(surtime);
+79         run;
+
+NOTE: There were 40 observations read from the data set WORK.SURVIVAL.
+NOTE: The data set WORK.SURVIVAL1 has 27 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+80
+81         data survival2;
+82         set survival;
+83         if ctype="小细胞肺癌";
+84         if ^missing(surtime);
+85         run;
+
+NOTE: There were 40 observations read from the data set WORK.SURVIVAL.
+NOTE: The data set WORK.SURVIVAL2 has 13 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+86
+87         data survival3;
+88         set survival;
+89         if grp="化疗";
+90         if ^missing(surtime);
+91         run;
+
+NOTE: There were 40 observations read from the data set WORK.SURVIVAL.
+NOTE: The data set WORK.SURVIVAL3 has 20 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+92
+93         data survival4;
+94         set survival;
+95         if grp="乌苯美司+化疗";
+96         if ^missing(surtime);
+97         run;
+
+NOTE: There were 40 observations read from the data set WORK.SURVIVAL.
+NOTE: The data set WORK.SURVIVAL4 has 20 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+98
+99         proc means data=survival4;
+100        run;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+101
+102        proc ttest data=survival;
+103        class grp;
+104        var diagage;
+105        run;
+NOTE: PROCEDURE TTEST used (Total process time):
+      real time           0.34 seconds
+      cpu time            0.32 seconds
+      
+
+106
+107        proc freq data=survival;
+108        tables sex*grp/fisher;
+109        run;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+110
+111        proc freq data=survival;
+112        tables ctype*grp/fisher;
+113        run;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+114
+115        proc freq data=survival2;
+116        tables event*grp;
+117        run;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+118
+119        ods graphics on;
+NOTE: ODS Graphics is ON (format=SVG).
+120        proc lifetest data=survival method=KM plots=survival /*(cb=hw test)*/;
+121        time surtime*event(0);
+122        strata grp ctype;
+123        run;
+NOTE: PROCEDURE LIFETEST used (Total process time):
+      real time           0.18 seconds
+      cpu time            0.18 seconds
+      
+
+124
+125        ods graphics on;
+NOTE: ODS Graphics is ON (format=SVG).
+126        proc lifetest data=survival1 method=KM plots=survival (cb=hw test);
+127        time surtime*event(0);
+128        strata grp;
+129        run;
+NOTE: PROCEDURE LIFETEST used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.13 seconds
+      
+
+130
+131        ods graphics on;
+NOTE: ODS Graphics is ON (format=SVG).
+132        proc lifetest data=survival2 method=KM plots=survival (cb=hw test) ;
+133        time surtime*event(0);
+134        strata grp;
+135        run;
+NOTE: PROCEDURE LIFETEST used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.13 seconds
+      
+
+136
+137        ods graphics on;
+NOTE: ODS Graphics is ON (format=SVG).
+138        proc lifetest data=survival3 method=KM plots=survival (cb=hw test);
+139        title "只使用化疗药";
+140        time surtime*event(0);
+141        strata ctype;
+142        run;
+NOTE: PROCEDURE LIFETEST used (Total process time):
+      real time           0.15 seconds
+      cpu time            0.15 seconds
+      
+
+143
+144        ods graphics on;
+NOTE: ODS Graphics is ON (format=SVG).
+145        proc lifetest data=survival4 method=KM plots=survival (cb=hw test) ;
+146        title "使用乌苯美司+化疗药";
+147        time surtime*event(0);
+148        strata ctype;
+149        run;
+NOTE: PROCEDURE LIFETEST used (Total process time):
+      real time           0.14 seconds
+      cpu time            0.14 seconds
+      
+
+150
+151        ods graphics on;
+NOTE: ODS Graphics is ON (format=SVG).
+152        proc phreg data=coxph plots=survival;
+153        title "Cox Model";
+154        class grp (ref="化疗") sex (ref="男") surgery(ref="无") ;
+155        model surtime*event(0)=grp age sex surgery/sle=0.05 sls=0.05 rl;
+156        strata type;
+157        *output out=report/method=pl;
+158        run;
+NOTE: PROCEDURE PHREG used (Total process time):
+      real time           0.10 seconds
+      cpu time            0.10 seconds
+      
+

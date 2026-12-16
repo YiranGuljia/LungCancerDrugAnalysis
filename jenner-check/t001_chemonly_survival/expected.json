@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-16T13:43:22.299627Z",
+  "_captured_run_id": "r_e1f4d42d1ed344948cc10a3ffcdb68cf",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.SURVIVAL has 40 observations and 7 variables.",
+    "NOTE: The data set WORK.SURVIVAL1 has 27 observations and 7 variables.",
+    "NOTE: The data set WORK.SURVIVAL2 has 13 observations and 7 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
