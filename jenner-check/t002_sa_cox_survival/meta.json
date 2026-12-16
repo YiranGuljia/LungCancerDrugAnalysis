@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_sa_cox_survival",
+  "source_file": "SA.sas",
+  "source_blob_sha": "a7d405e746236ceb6ad3b5d82483a4e8fb9094f2",
+  "source_commit": "24b0c4587cc2fed416155bea63c0b5a6d0f09d19",
+  "notes": "SA.sas from the survival data step onward (including the PHREG Cox model), unmodified; the two PROC IMPORT blocks and the undefined surv1 are replaced by 40 synthetic patients in autoexec.sas."
+}

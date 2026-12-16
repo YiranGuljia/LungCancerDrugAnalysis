@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_chemonly_survival",
+  "source_file": "ChemOnly.sas",
+  "source_blob_sha": "ffa83eb434ce2cca51faeeb9e6c4eda1e59c11ab",
+  "source_commit": "24b0c4587cc2fed416155bea63c0b5a6d0f09d19",
+  "notes": "Survival comparison steps of ChemOnly.sas (MEANS, TTEST, FREQ with FISHER, LIFETEST KM by group and cancer type), unmodified, run on 40 synthetic patients standing in for the survival.xlsx extract."
+}
